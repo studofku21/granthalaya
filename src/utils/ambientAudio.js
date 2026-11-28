@@ -1,18 +1,20 @@
 // Zero-dependency ambient soundscape generator inspired by Himalayan singing bowls & tanpura drones
 
 class AmbientSoundscape {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private oscillators: OscillatorNode[] = [];
-  private isPlaying = false;
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.oscillators = [];
+    this.isPlaying = false;
+  }
 
-  public start(volume = 0.25): void {
+  start(volume = 0.25) {
     if (this.isPlaying) {
       this.setVolume(volume);
       return;
     }
 
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
 
     this.ctx = new AudioCtx();
@@ -27,13 +29,13 @@ class AmbientSoundscape {
     // Warm Sa-Pa-Sa harmonic drone (C3, G3, C4) with subtle detune
     const frequencies = [130.81, 196.0, 261.63, 131.3];
     this.oscillators = frequencies.map((freq, index) => {
-      const osc = this.ctx!.createOscillator();
-      const voiceGain = this.ctx!.createGain();
+      const osc = this.ctx.createOscillator();
+      const voiceGain = this.ctx.createGain();
       osc.type = index % 2 === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, this.ctx!.currentTime);
-      voiceGain.gain.setValueAtTime(index === 0 ? 0.45 : 0.18, this.ctx!.currentTime);
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      voiceGain.gain.setValueAtTime(index === 0 ? 0.45 : 0.18, this.ctx.currentTime);
       osc.connect(voiceGain);
-      voiceGain.connect(this.masterGain!);
+      voiceGain.connect(this.masterGain);
       osc.start();
       return osc;
     });
@@ -41,7 +43,7 @@ class AmbientSoundscape {
     this.isPlaying = true;
   }
 
-  public setVolume(volume: number): void {
+  setVolume(volume) {
     if (!this.ctx || !this.masterGain || !this.isPlaying) return;
     this.masterGain.gain.setTargetAtTime(
       Math.max(0.001, Math.min(0.45, volume * 0.28)),
@@ -50,7 +52,7 @@ class AmbientSoundscape {
     );
   }
 
-  public stop(): void {
+  stop() {
     if (!this.isPlaying) return;
     try {
       this.oscillators.forEach((osc) => {
@@ -72,7 +74,7 @@ class AmbientSoundscape {
     }
   }
 
-  public getPlaying(): boolean {
+  getPlaying() {
     return this.isPlaying;
   }
 }

@@ -1,29 +1,7 @@
 import { Lock, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type {
-  Book,
-  BookFormat,
-  CategoryId,
-  FontPairingId,
-  StoreSettings,
-  ThemePresetId,
-  ViewRoute,
-} from '../types.ts';
 
-interface AdminPortalViewProps {
-  books: Book[];
-  settings: StoreSettings;
-  adminToken: string | null;
-  onAuthSuccess: (token: string) => void;
-  onLogout: () => void;
-  onRefreshCatalog: () => Promise<void>;
-  onSettingsUpdated: (next: StoreSettings) => void;
-  onNavigate: (view: ViewRoute) => void;
-}
-
-type AdminSection = 'products' | 'animation' | 'payments' | 'theme' | null;
-
-const GENERATED_COVERS: { label: string; path: string }[] = [
+const GENERATED_COVERS = [
   { label: 'None (Archival Typographic)', path: '' },
   { label: 'Lokta Mist (Literature)', path: '/src/assets/images/cover_palpasa_cafe_1795863048332.jpg' },
   { label: 'Kali Gandaki (Fiction)', path: '/src/assets/images/cover_seto_dharti_1795863049611.jpg' },
@@ -42,30 +20,28 @@ export function AdminPortalView({
   onRefreshCatalog,
   onSettingsUpdated,
   onNavigate,
-}: AdminPortalViewProps) {
-  const [authStatus, setAuthStatus] = useState<'loading' | 'unclaimed' | 'configured'>('loading');
+}) {
+  const [authStatus, setAuthStatus] = useState('loading');
   const [passcodeInput, setPasscodeInput] = useState('');
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
-  const [activeSection, setActiveSection] = useState<AdminSection>('products');
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState('products');
+  const [statusMessage, setStatusMessage] = useState(null);
 
-  // Product editor state
-  const [editingBookId, setEditingBookId] = useState<string | null>(null);
+  const [editingBookId, setEditingBookId] = useState(null);
   const [formTitle, setFormTitle] = useState('');
   const [formTitleDev, setFormTitleDev] = useState('');
   const [formAuthor, setFormAuthor] = useState('');
-  const [formCategory, setFormCategory] = useState<CategoryId>('literature');
+  const [formCategory, setFormCategory] = useState('literature');
   const [formPrice, setFormPrice] = useState('390');
   const [formSynopsis, setFormSynopsis] = useState('');
   const [formExcerptDev, setFormExcerptDev] = useState('');
   const [formCoverPath, setFormCoverPath] = useState('');
-  const [formVariant, setFormVariant] = useState<Book['coverVariant']>('lokta');
-  const [formFormats, setFormFormats] = useState<BookFormat[]>(['EPUB', 'PDF']);
+  const [formVariant, setFormVariant] = useState('lokta');
+  const [formFormats, setFormFormats] = useState(['EPUB', 'PDF']);
 
-  // Settings draft state
-  const [draftSettings, setDraftSettings] = useState<StoreSettings>(settings);
+  const [draftSettings, setDraftSettings] = useState(settings);
 
   useEffect(() => {
     setDraftSettings(settings);
@@ -74,13 +50,13 @@ export function AdminPortalView({
   useEffect(() => {
     fetch('/api/admin/auth/status')
       .then((res) => res.json())
-      .then((data: { configured?: boolean }) => {
+      .then((data) => {
         setAuthStatus(data.configured ? 'configured' : 'unclaimed');
       })
       .catch(() => setAuthStatus('configured'));
   }, []);
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
+  const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError(null);
     setAuthSubmitting(true);
@@ -92,7 +68,7 @@ export function AdminPortalView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: passcodeInput }),
       });
-      const data = (await res.json()) as { token?: string; error?: string };
+      const data = await res.json();
       if (!res.ok || !data.token) {
         setAuthError(data.error ?? 'Authentication failed.');
         return;
@@ -121,7 +97,7 @@ export function AdminPortalView({
     setFormFormats(['EPUB', 'PDF']);
   };
 
-  const handleEditBook = (book: Book) => {
+  const handleEditBook = (book) => {
     setEditingBookId(book.id);
     setFormTitle(book.title);
     setFormTitleDev(book.titleDevanagari);
@@ -135,7 +111,7 @@ export function AdminPortalView({
     setFormFormats(book.formats);
   };
 
-  const handleSaveBook = async (e: React.FormEvent) => {
+  const handleSaveBook = async (e) => {
     e.preventDefault();
     if (!adminToken) return;
     setStatusMessage(null);
@@ -175,14 +151,16 @@ export function AdminPortalView({
     if (res.ok) {
       await onRefreshCatalog();
       resetProductForm();
-      setStatusMessage(editingBookId ? 'E-book updated on server.' : 'New e-book added to catalog.');
+      setStatusMessage(
+        editingBookId ? 'E-book updated on server.' : 'New e-book added to catalog.'
+      );
     } else {
-      const err = (await res.json()) as { error?: string };
+      const err = await res.json();
       setStatusMessage(err.error ?? 'Failed to save e-book.');
     }
   };
 
-  const handleDeleteBook = async (id: string) => {
+  const handleDeleteBook = async (id) => {
     if (!adminToken) return;
     const res = await fetch(`/api/catalog/${id}`, {
       method: 'DELETE',
@@ -195,7 +173,7 @@ export function AdminPortalView({
     }
   };
 
-  const handleSaveSettings = async (patch: Partial<StoreSettings>) => {
+  const handleSaveSettings = async (patch) => {
     if (!adminToken) return;
     setStatusMessage(null);
     const nextPayload = { ...draftSettings, ...patch };
@@ -208,7 +186,7 @@ export function AdminPortalView({
       },
       body: JSON.stringify(nextPayload),
     });
-    const data = (await res.json()) as { settings?: StoreSettings; error?: string };
+    const data = await res.json();
     if (res.ok && data.settings) {
       onSettingsUpdated(data.settings);
       setStatusMessage('Store configuration saved to server.');
@@ -220,7 +198,10 @@ export function AdminPortalView({
   if (!adminToken) {
     return (
       <section className="mx-auto max-w-[1160px] px-6 py-14 flex flex-col items-center">
-        <div className="w-full flex justify-end text-[11px] tracking-[0.16em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+        <div
+          className="w-full flex justify-end text-[11px] tracking-[0.16em] uppercase"
+          style={{ color: 'var(--ink-muted)' }}
+        >
           ADMIN ONLY
         </div>
 
@@ -262,7 +243,9 @@ export function AdminPortalView({
               minLength={4}
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
-              placeholder={authStatus === 'unclaimed' ? 'Create admin passcode' : 'Enter admin passcode'}
+              placeholder={
+                authStatus === 'unclaimed' ? 'Create admin passcode' : 'Enter admin passcode'
+              }
               className="w-full px-3.5 py-2.5 text-sm border outline-none"
               style={{
                 backgroundColor: 'var(--bg-canvas)',
@@ -294,7 +277,7 @@ export function AdminPortalView({
     );
   }
 
-  const PORTAL_CARDS: { id: AdminSection | 'dashboard'; label: string; hint: string }[] = [
+  const PORTAL_CARDS = [
     { id: 'products', label: 'LIST / EDIT - PRODUCTS', hint: `${books.length} E-Books` },
     {
       id: 'animation',
@@ -315,7 +298,10 @@ export function AdminPortalView({
       aria-label="Admin portal"
       className="mx-auto max-w-[1180px] px-6 py-10 flex flex-col items-center"
     >
-      <div className="w-full flex items-center justify-between text-[11px] tracking-[0.16em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+      <div
+        className="w-full flex items-center justify-between text-[11px] tracking-[0.16em] uppercase"
+        style={{ color: 'var(--ink-muted)' }}
+      >
         <button
           type="button"
           onClick={onLogout}
@@ -327,7 +313,6 @@ export function AdminPortalView({
         <span>ADMIN ONLY</span>
       </div>
 
-      {/* Centered Header matching ADMIN_PORTAL_f8adf875.jpg */}
       <h1
         className="font-display text-3xl sm:text-4xl font-medium tracking-[0.14em] uppercase mt-2 text-center"
         style={{ color: 'var(--ink-primary)' }}
@@ -335,7 +320,6 @@ export function AdminPortalView({
         ADMIN PORTAL
       </h1>
 
-      {/* 5 Vertical #ECECEC Portal Cards matching ADMIN_PORTAL_f8adf875.jpg */}
       <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 w-full">
         {PORTAL_CARDS.map((card) => {
           const isSelected = activeSection === card.id;
@@ -359,7 +343,10 @@ export function AdminPortalView({
                   outline: isSelected ? '2px solid var(--ink-primary)' : '1px solid transparent',
                 }}
               >
-                <span className="font-mono-tabular text-[11px] uppercase tracking-[0.16em]" style={{ color: 'var(--ink-muted)' }}>
+                <span
+                  className="font-mono-tabular text-[11px] uppercase tracking-[0.16em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
                   {card.hint}
                 </span>
               </div>
@@ -380,7 +367,6 @@ export function AdminPortalView({
         </p>
       )}
 
-      {/* Interactive Workspace for Selected Admin Card */}
       <div
         className="mt-8 w-full p-6 sm:p-8 border"
         style={{
@@ -409,12 +395,12 @@ export function AdminPortalView({
                 </button>
               </div>
 
-              <div className="max-h-[420px] overflow-y-auto divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div
+                className="max-h-[420px] overflow-y-auto divide-y"
+                style={{ borderColor: 'var(--border-hairline)' }}
+              >
                 {books.map((book) => (
-                  <div
-                    key={book.id}
-                    className="py-3 flex items-center justify-between gap-4 text-sm"
-                  >
+                  <div key={book.id} className="py-3 flex items-center justify-between gap-4 text-sm">
                     <div className="min-w-0">
                       <p className="font-medium truncate">{book.title}</p>
                       <p className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
@@ -488,7 +474,7 @@ export function AdminPortalView({
                 />
                 <select
                   value={formCategory}
-                  onChange={(e) => setFormCategory(e.target.value as CategoryId)}
+                  onChange={(e) => setFormCategory(e.target.value)}
                   className="px-3 py-2 text-sm border outline-none bg-transparent"
                   style={{ borderColor: 'var(--border-hairline)' }}
                 >
@@ -512,7 +498,7 @@ export function AdminPortalView({
               </div>
 
               <div className="flex flex-wrap gap-2 text-xs">
-                {(['EPUB', 'PDF', 'EPUB + PDF', 'AUDIO + TEXT'] as BookFormat[]).map((fmt) => {
+                {['EPUB', 'PDF', 'EPUB + PDF', 'AUDIO + TEXT'].map((fmt) => {
                   const active = formFormats.includes(fmt);
                   return (
                     <button
@@ -573,7 +559,10 @@ export function AdminPortalView({
               Landing Animation & Ambient Soundscape
             </h2>
 
-            <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div
+              className="flex items-center justify-between py-2 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <span className="text-sm">Floating Cover Motion on Landing Page</span>
               <button
                 type="button"
@@ -599,7 +588,7 @@ export function AdminPortalView({
                 Float Intensity
               </span>
               <div className="flex gap-3">
-                {(['calm', 'editorial', 'kinetic'] as const).map((level) => (
+                {['calm', 'editorial', 'kinetic'].map((level) => (
                   <button
                     key={level}
                     type="button"
@@ -622,7 +611,10 @@ export function AdminPortalView({
               </div>
             </div>
 
-            <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div
+              className="flex items-center justify-between py-2 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <span className="text-sm">Show Storefront Ambient Audio Control</span>
               <button
                 type="button"
@@ -653,7 +645,10 @@ export function AdminPortalView({
               Manage Payments (Draft Configuration)
             </h2>
 
-            <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div
+              className="flex items-center justify-between py-2 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <span className="text-sm">Draft Checkout Mode (Skip Gateways)</span>
               <button
                 type="button"
@@ -718,13 +713,15 @@ export function AdminPortalView({
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {(
-                [
-                  { id: 'monaco-chalk', name: 'Gallery Chalk', desc: 'Pure white + #ECECEC tiles' },
-                  { id: 'kathmandu-paper', name: 'Kathmandu Lokta', desc: 'Warm archival lokta tone' },
-                  { id: 'obsidian-archive', name: 'Obsidian Archive', desc: 'Dark gallery slate' },
-                ] as { id: ThemePresetId; name: string; desc: string }[]
-              ).map((preset) => (
+              {[
+                { id: 'monaco-chalk', name: 'Gallery Chalk', desc: 'Pure white + #ECECEC tiles' },
+                {
+                  id: 'kathmandu-paper',
+                  name: 'Kathmandu Lokta',
+                  desc: 'Warm archival lokta tone',
+                },
+                { id: 'obsidian-archive', name: 'Obsidian Archive', desc: 'Dark gallery slate' },
+              ].map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
@@ -750,13 +747,15 @@ export function AdminPortalView({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {(
-                [
-                  { id: 'archivo-jakarta', name: 'Archivo + Plus Jakarta', desc: 'Clean architectural sans' },
-                  { id: 'syne-manrope', name: 'Syne + Manrope', desc: 'Wide editorial grotesque' },
-                  { id: 'playfair-lora', name: 'Playfair + Lora', desc: 'Classic literary serif' },
-                ] as { id: FontPairingId; name: string; desc: string }[]
-              ).map((fp) => (
+              {[
+                {
+                  id: 'archivo-jakarta',
+                  name: 'Archivo + Plus Jakarta',
+                  desc: 'Clean architectural sans',
+                },
+                { id: 'syne-manrope', name: 'Syne + Manrope', desc: 'Wide editorial grotesque' },
+                { id: 'playfair-lora', name: 'Playfair + Lora', desc: 'Classic literary serif' },
+              ].map((fp) => (
                 <button
                   key={fp.id}
                   type="button"

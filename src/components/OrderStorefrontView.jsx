@@ -1,28 +1,15 @@
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { CartItem, DraftOrder, StoreSettings, ViewRoute } from '../types.ts';
 
-interface OrderStorefrontViewProps {
-  items: CartItem[];
-  settings: StoreSettings;
-  onOrderCreated: (order: DraftOrder) => void;
-  onNavigate: (view: ViewRoute) => void;
-}
-
-export function OrderStorefrontView({
-  items,
-  settings,
-  onOrderCreated,
-  onNavigate,
-}: OrderStorefrontViewProps) {
+export function OrderStorefrontView({ items, settings, onOrderCreated, onNavigate }) {
   const [customerName, setCustomerName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [confirmedOrder, setConfirmedOrder] = useState<DraftOrder | null>(null);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   const subtotalNpr = useMemo(
     () => items.reduce((sum, item) => sum + item.unitPriceNpr * item.quantity, 0),
@@ -41,7 +28,7 @@ export function OrderStorefrontView({
 
   const totalNpr = Math.max(0, subtotalNpr - discountNpr);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage(null);
 
@@ -73,7 +60,7 @@ export function OrderStorefrontView({
           promoCode: promoCode.trim(),
         }),
       });
-      const data = (await res.json()) as { order?: DraftOrder; error?: string };
+      const data = await res.json();
       if (!res.ok || !data.order) {
         setErrorMessage(data.error ?? 'Could not record draft order.');
         return;
@@ -182,7 +169,6 @@ export function OrderStorefrontView({
         <span style={{ color: 'var(--ink-muted)' }}>Draft Checkout Mode</span>
       </div>
 
-      {/* Header matching ORDER_1636d8ea.jpg */}
       <h1
         className="font-display text-3xl sm:text-4xl font-medium tracking-[0.12em] uppercase text-center"
         style={{ color: 'var(--ink-primary)' }}
@@ -190,7 +176,6 @@ export function OrderStorefrontView({
         ORDER STORE FRONT
       </h1>
 
-      {/* Centered #ECECEC Summary Card matching ORDER_1636d8ea.jpg */}
       <form
         onSubmit={handleSubmit}
         className="mt-7 w-full p-7 sm:p-10"
@@ -220,8 +205,10 @@ export function OrderStorefrontView({
           </div>
         ) : (
           <div className="space-y-4 text-xs sm:text-sm">
-            {/* Structured summary lines matching mockup */}
-            <div className="space-y-2.5 pb-4 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+            <div
+              className="space-y-2.5 pb-4 border-b"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="uppercase tracking-[0.08em]">
                   PRODUCT NAME —{' '}
@@ -259,7 +246,6 @@ export function OrderStorefrontView({
               </div>
             </div>
 
-            {/* Reader Contact & Delivery Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
                 <label
@@ -356,7 +342,6 @@ export function OrderStorefrontView({
               </div>
             </div>
 
-            {/* Promo Offer + Total + Payment Options Row matching ORDER_1636d8ea.jpg */}
             <div className="pt-4 grid grid-cols-1 md:grid-cols-2 gap-8 items-end">
               <div className="space-y-3">
                 <div className="space-y-1.5">
@@ -396,9 +381,11 @@ export function OrderStorefrontView({
                 </div>
               </div>
 
-              {/* Payment Options block matching eSewa & Khalti layout, clearly marked Draft Mode */}
               <div className="flex flex-col items-start md:items-center space-y-3">
-                <span className="text-[10px] tracking-[0.14em] uppercase" style={{ color: 'var(--ink-secondary)' }}>
+                <span
+                  className="text-[10px] tracking-[0.14em] uppercase"
+                  style={{ color: 'var(--ink-secondary)' }}
+                >
                   PAYMENT OPTIONS
                 </span>
 
@@ -421,7 +408,10 @@ export function OrderStorefrontView({
                   </div>
                 </div>
 
-                <p className="text-[11px] text-left md:text-center max-w-xs" style={{ color: 'var(--ink-muted)' }}>
+                <p
+                  className="text-[11px] text-left md:text-center max-w-xs"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
                   {settings.paymentDraftNotice}
                 </p>
               </div>

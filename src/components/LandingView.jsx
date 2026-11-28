@@ -1,20 +1,6 @@
-import type { CSSProperties } from 'react';
-import type { Book, StoreSettings, ViewRoute } from '../types.ts';
-import { BookCoverArt } from './BookCoverArt.tsx';
+import { BookCoverArt } from './BookCoverArt.jsx';
 
-interface LandingViewProps {
-  books: Book[];
-  settings: StoreSettings;
-  onSelectBook: (book: Book) => void;
-  onNavigate: (view: ViewRoute) => void;
-}
-
-const ORBIT_SLOTS: {
-  desktopClass: string;
-  tilt: string;
-  duration: string;
-  floatY: string;
-}[] = [
+const ORBIT_SLOTS = [
   {
     desktopClass: 'top-[4%] left-[2%] sm:left-[4%] w-28 sm:w-36 lg:w-44',
     tilt: '-11deg',
@@ -65,7 +51,7 @@ const ORBIT_SLOTS: {
   },
 ];
 
-export function LandingView({ books, settings, onSelectBook, onNavigate }: LandingViewProps) {
+export function LandingView({ books, settings, onSelectBook, onNavigate }) {
   const featured = books.filter((b) => b.featuredOnLanding || b.coverImage).slice(0, 8);
   const showcaseBooks = featured.length >= 6 ? featured : books.slice(0, 8);
 
@@ -83,15 +69,15 @@ export function LandingView({ books, settings, onSelectBook, onNavigate }: Landi
         {showcaseBooks.map((book, idx) => {
           const slot = ORBIT_SLOTS[idx % ORBIT_SLOTS.length];
           const numericFloat = parseFloat(slot.floatY) * floatMultiplier;
-          const style: CSSProperties & Record<string, string> = {
+          const style = {
             '--tilt': slot.tilt,
             '--float-duration': slot.duration,
             '--float-y': `${numericFloat}px`,
             transform: `rotate(${slot.tilt})`,
           };
 
-          // Hide 2 middle slots on very narrow mobile screens so center wordmark breathes cleanly
-          const mobileHide = idx === 1 || idx === 2 || idx === 5 || idx === 6 ? 'hidden md:block' : '';
+          const mobileHide =
+            idx === 1 || idx === 2 || idx === 5 || idx === 6 ? 'hidden md:block' : '';
 
           return (
             <button

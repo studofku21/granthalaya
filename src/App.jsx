@@ -1,42 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AdminPortalView } from './components/AdminPortalView.tsx';
-import { BookPreviewView } from './components/BookPreviewView.tsx';
-import { CartDrawer } from './components/CartDrawer.tsx';
-import { CategoryCatalogView } from './components/CategoryCatalogView.tsx';
-import { HomeGridView } from './components/HomeGridView.tsx';
-import { LandingView } from './components/LandingView.tsx';
-import { MisDashboardView } from './components/MisDashboardView.tsx';
-import { OrderStorefrontView } from './components/OrderStorefrontView.tsx';
-import { TopBar } from './components/TopBar.tsx';
-import { INITIAL_SETTINGS, SEED_BOOKS } from './data/seedData.ts';
-import type {
-  Book,
-  BookFormat,
-  CartItem,
-  CategoryId,
-  DraftOrder,
-  EditionOption,
-  StoreSettings,
-  ViewRoute,
-} from './types.ts';
-import { ambientAudio } from './utils/ambientAudio.ts';
+import { AdminPortalView } from './components/AdminPortalView.jsx';
+import { BookPreviewView } from './components/BookPreviewView.jsx';
+import { CartDrawer } from './components/CartDrawer.jsx';
+import { CategoryCatalogView } from './components/CategoryCatalogView.jsx';
+import { HomeGridView } from './components/HomeGridView.jsx';
+import { LandingView } from './components/LandingView.jsx';
+import { MisDashboardView } from './components/MisDashboardView.jsx';
+import { OrderStorefrontView } from './components/OrderStorefrontView.jsx';
+import { TopBar } from './components/TopBar.jsx';
+import { INITIAL_SETTINGS, SEED_BOOKS } from './data/seedData.js';
+import { ambientAudio } from './utils/ambientAudio.js';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<ViewRoute>('landing');
-  const [books, setBooks] = useState<Book[]>(SEED_BOOKS);
-  const [settings, setSettings] = useState<StoreSettings>(INITIAL_SETTINGS);
-  const [selectedBook, setSelectedBook] = useState<Book | null>(SEED_BOOKS[0] ?? null);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [currentView, setCurrentView] = useState('landing');
+  const [books, setBooks] = useState(SEED_BOOKS);
+  const [settings, setSettings] = useState(INITIAL_SETTINGS);
+  const [selectedBook, setSelectedBook] = useState(SEED_BOOKS[0] ?? null);
+  const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminToken, setAdminToken] = useState(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
-  const [lastCategory, setLastCategory] = useState<CategoryId>('literature');
+  const [lastCategory, setLastCategory] = useState('literature');
 
   const fetchCatalog = useCallback(async () => {
     try {
       const res = await fetch('/api/catalog');
       if (!res.ok) return;
-      const data = (await res.json()) as { books?: Book[] };
+      const data = await res.json();
       if (Array.isArray(data.books)) {
         setBooks(data.books);
       }
@@ -49,7 +39,7 @@ export default function App() {
     try {
       const res = await fetch('/api/settings');
       if (!res.ok) return;
-      const data = (await res.json()) as { settings?: StoreSettings };
+      const data = await res.json();
       if (data.settings) {
         setSettings(data.settings);
       }
@@ -66,7 +56,6 @@ export default function App() {
     };
   }, [fetchCatalog, fetchSettings]);
 
-  // Apply Admin-configured Theme Preset and Font Pairing globally
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', settings.themePreset);
     document.documentElement.setAttribute('data-fonts', settings.fontPairing);
@@ -83,7 +72,7 @@ export default function App() {
     }
   }, [settings, audioPlaying]);
 
-  const handleNavigate = (view: ViewRoute) => {
+  const handleNavigate = (view) => {
     if (
       view === 'literature' ||
       view === 'history' ||
@@ -96,19 +85,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectBook = (book: Book) => {
+  const handleSelectBook = (book) => {
     setSelectedBook(book);
     setLastCategory(book.category);
     setCurrentView('preview');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const upsertCartItem = (
-    book: Book,
-    format: BookFormat,
-    edition: EditionOption,
-    quantity: number
-  ) => {
+  const upsertCartItem = (book, format, edition, quantity) => {
     setCartItems((prev) => {
       const existingIdx = prev.findIndex(
         (item) =>
@@ -143,27 +127,17 @@ export default function App() {
     });
   };
 
-  const handleAddToCart = (
-    book: Book,
-    format: BookFormat,
-    edition: EditionOption,
-    quantity: number
-  ) => {
+  const handleAddToCart = (book, format, edition, quantity) => {
     upsertCartItem(book, format, edition, quantity);
   };
 
-  const handleDirectDraftOrder = (
-    book: Book,
-    format: BookFormat,
-    edition: EditionOption,
-    quantity: number
-  ) => {
+  const handleDirectDraftOrder = (book, format, edition, quantity) => {
     upsertCartItem(book, format, edition, quantity);
     setCurrentView('order');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleUpdateCartQty = (index: number, delta: number) => {
+  const handleUpdateCartQty = (index, delta) => {
     setCartItems((prev) => {
       const next = [...prev];
       const item = next[index];
@@ -178,11 +152,11 @@ export default function App() {
     });
   };
 
-  const handleRemoveCartItem = (index: number) => {
+  const handleRemoveCartItem = (index) => {
     setCartItems((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleOrderCreated = (_order: DraftOrder) => {
+  const handleOrderCreated = () => {
     setCartItems([]);
     void fetchCatalog();
   };
@@ -287,14 +261,10 @@ export default function App() {
         )}
 
         {currentView === 'dashboard' && (
-          <MisDashboardView
-            adminToken={adminToken}
-            onNavigate={handleNavigate}
-          />
+          <MisDashboardView adminToken={adminToken} onNavigate={handleNavigate} />
         )}
       </main>
 
-      {/* Architectural Footer Anchor inspired by the bottom wordmark across the reference screens */}
       {currentView !== 'landing' && (
         <footer
           className="mt-16 border-t py-10 px-6"
@@ -309,7 +279,10 @@ export default function App() {
             >
               GRANTHALAYA
             </button>
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs" style={{ color: 'var(--ink-muted)' }}>
+            <div
+              className="flex flex-wrap items-center justify-center gap-4 text-xs"
+              style={{ color: 'var(--ink-muted)' }}
+            >
               <span>Nepali Digital Library</span>
               <span aria-hidden="true">·</span>
               <button

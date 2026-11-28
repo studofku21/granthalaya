@@ -1,20 +1,8 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Book, CategoryId, ViewRoute } from '../types.ts';
-import { BookCoverArt } from './BookCoverArt.tsx';
+import { BookCoverArt } from './BookCoverArt.jsx';
 
-interface HomeGridViewProps {
-  books: Book[];
-  onNavigate: (view: ViewRoute) => void;
-  onSelectBook: (book: Book) => void;
-}
-
-const CATEGORY_TILES: {
-  id: CategoryId;
-  label: string;
-  nepaliLabel: string;
-  subtitle: string;
-}[] = [
+const CATEGORY_TILES = [
   {
     id: 'literature',
     label: 'NEPALI LITERATURE',
@@ -41,7 +29,7 @@ const CATEGORY_TILES: {
   },
 ];
 
-export function HomeGridView({ books, onNavigate, onSelectBook }: HomeGridViewProps) {
+export function HomeGridView({ books, onNavigate, onSelectBook }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const searchResults = useMemo(() => {
@@ -96,7 +84,10 @@ export function HomeGridView({ books, onNavigate, onSelectBook }: HomeGridViewPr
 
       {searchQuery.trim().length > 0 ? (
         <div className="mt-10 w-full max-w-4xl">
-          <div className="flex items-center justify-between mb-6 text-xs uppercase tracking-[0.16em]" style={{ color: 'var(--ink-muted)' }}>
+          <div
+            className="flex items-center justify-between mb-6 text-xs uppercase tracking-[0.16em]"
+            style={{ color: 'var(--ink-muted)' }}
+          >
             <span>Search Results ({searchResults.length})</span>
             <button
               type="button"
@@ -138,14 +129,20 @@ export function HomeGridView({ books, onNavigate, onSelectBook }: HomeGridViewPr
                   </div>
                   <div className="mt-3 flex items-baseline justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium truncate" style={{ color: 'var(--ink-primary)' }}>
+                      <p
+                        className="text-sm font-medium truncate"
+                        style={{ color: 'var(--ink-primary)' }}
+                      >
                         {book.title}
                       </p>
                       <p className="text-xs truncate" style={{ color: 'var(--ink-muted)' }}>
                         {book.author}
                       </p>
                     </div>
-                    <span className="font-mono-tabular text-xs shrink-0" style={{ color: 'var(--ink-primary)' }}>
+                    <span
+                      className="font-mono-tabular text-xs shrink-0"
+                      style={{ color: 'var(--ink-primary)' }}
+                    >
                       NPR {book.priceNpr}
                     </span>
                   </div>
@@ -155,7 +152,6 @@ export function HomeGridView({ books, onNavigate, onSelectBook }: HomeGridViewPr
           )}
         </div>
       ) : (
-        /* 2x2 Architectural Category Grid matching HOME_55dd3d28.jpg */
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-x-14 gap-y-12 w-full max-w-[740px]">
           {CATEGORY_TILES.map((cat) => {
             const catBooks = books.filter((b) => b.category === cat.id);

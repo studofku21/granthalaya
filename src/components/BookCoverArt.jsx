@@ -1,15 +1,6 @@
 import { useState } from 'react';
-import type { Book } from '../types.ts';
 
-interface BookCoverArtProps {
-  book: Pick<Book, 'title' | 'titleDevanagari' | 'author' | 'category' | 'coverImage' | 'coverVariant'>;
-  className?: string;
-}
-
-const VARIANT_STYLES: Record<
-  Book['coverVariant'],
-  { bg: string; ink: string; accent: string; border: string }
-> = {
+const VARIANT_STYLES = {
   lokta: {
     bg: '#EDE8DD',
     ink: '#1C1A17',
@@ -48,7 +39,7 @@ const VARIANT_STYLES: Record<
   },
 };
 
-export function BookCoverArt({ book, className = '' }: BookCoverArtProps) {
+export function BookCoverArt({ book, className = '' }) {
   const [imgFailed, setImgFailed] = useState(false);
   const style = VARIANT_STYLES[book.coverVariant] ?? VARIANT_STYLES.lokta;
 
@@ -91,7 +82,6 @@ export function BookCoverArt({ book, className = '' }: BookCoverArtProps) {
       </div>
 
       <div className="pl-2 my-auto space-y-2">
-        {/* Minimalist geometric motif */}
         <svg
           viewBox="0 0 64 24"
           className="w-10 h-4 opacity-70"

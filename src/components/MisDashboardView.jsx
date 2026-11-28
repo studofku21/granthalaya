@@ -1,19 +1,13 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { AnalyticsSnapshot, CategoryId, DraftOrder, ViewRoute } from '../types.ts';
 
-interface MisDashboardViewProps {
-  adminToken: string | null;
-  onNavigate: (view: ViewRoute) => void;
-}
-
-export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewProps) {
-  const [period, setPeriod] = useState<'7d' | '30d' | 'all'>('all');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>('all');
-  const [analytics, setAnalytics] = useState<AnalyticsSnapshot | null>(null);
+export function MisDashboardView({ adminToken, onNavigate }) {
+  const [period, setPeriod] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
-  const [activeDrilldown, setActiveDrilldown] = useState<'orders' | 'reviews'>('orders');
+  const [hoveredBar, setHoveredBar] = useState(null);
+  const [activeDrilldown, setActiveDrilldown] = useState('orders');
 
   const fetchAnalytics = () => {
     if (!adminToken) return;
@@ -25,7 +19,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
       }
     )
       .then((res) => res.json())
-      .then((data: { analytics?: AnalyticsSnapshot }) => {
+      .then((data) => {
         if (data.analytics) {
           setAnalytics(data.analytics);
         }
@@ -41,10 +35,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
     fetchAnalytics();
   }, [adminToken, period, categoryFilter]);
 
-  const handleOrderStatusChange = async (
-    orderId: string,
-    status: DraftOrder['status']
-  ) => {
+  const handleOrderStatusChange = async (orderId, status) => {
     if (!adminToken) return;
     const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
       method: 'PATCH',
@@ -108,11 +99,11 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
     : [];
 
   return (
-    <section
-      aria-label="MIS Dashboard"
-      className="mx-auto max-w-[1260px] px-6 py-10"
-    >
-      <div className="flex items-center justify-between text-[11px] tracking-[0.16em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+    <section aria-label="MIS Dashboard" className="mx-auto max-w-[1260px] px-6 py-10">
+      <div
+        className="flex items-center justify-between text-[11px] tracking-[0.16em] uppercase"
+        style={{ color: 'var(--ink-muted)' }}
+      >
         <button
           type="button"
           onClick={() => onNavigate('admin')}
@@ -125,7 +116,6 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
         <span>ADMIN ONLY</span>
       </div>
 
-      {/* Wide Stretched DASHBOARD Header matching MIS_b2dfbfe2.jpg */}
       <h1
         className="architectural-header text-3xl sm:text-5xl text-center mt-4 mb-10"
         style={{ color: 'var(--ink-primary)' }}
@@ -133,17 +123,14 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
         DASHBOARD
       </h1>
 
-      {/* FILTER Controls matching MIS_b2dfbfe2.jpg */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <span className="uppercase tracking-[0.16em] font-medium mr-2">FILTER</span>
-          {(
-            [
-              { id: '7d', label: '7 Days' },
-              { id: '30d', label: '30 Days' },
-              { id: 'all', label: 'All Time' },
-            ] as const
-          ).map((p) => (
+          {[
+            { id: '7d', label: '7 Days' },
+            { id: '30d', label: '30 Days' },
+            { id: 'all', label: 'All Time' },
+          ].map((p) => (
             <button
               key={p.id}
               type="button"
@@ -160,13 +147,17 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="mis-category-filter" className="uppercase tracking-wider" style={{ color: 'var(--ink-muted)' }}>
+          <label
+            htmlFor="mis-category-filter"
+            className="uppercase tracking-wider"
+            style={{ color: 'var(--ink-muted)' }}
+          >
             Category:
           </label>
           <select
             id="mis-category-filter"
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as CategoryId | 'all')}
+            onChange={(e) => setCategoryFilter(e.target.value)}
             className="px-3 py-1.5 border bg-transparent outline-none"
             style={{ borderColor: 'var(--border-hairline)' }}
           >
@@ -191,7 +182,6 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
         </div>
       ) : (
         <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1fr] gap-10 items-end">
-          {/* Left 4x2 Grid of Metric Cards matching MIS_b2dfbfe2.jpg */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-8">
             {METRIC_CARDS.map((card) => (
               <div key={card.label} className="flex flex-col">
@@ -227,9 +217,11 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
             ))}
           </div>
 
-          {/* Right Minimalist Architectural Bar Chart matching MIS_b2dfbfe2.jpg */}
           <div className="flex flex-col justify-end">
-            <div className="h-64 flex items-end gap-4 sm:gap-5 px-2 pt-8 border-b-8" style={{ borderColor: 'var(--bg-surface)' }}>
+            <div
+              className="h-64 flex items-end gap-4 sm:gap-5 px-2 pt-8 border-b-8"
+              style={{ borderColor: 'var(--bg-surface)' }}
+            >
               {analytics?.timeSeries.map((bucket, idx) => {
                 const heightPct = Math.max(10, Math.round((bucket.revenueNpr / maxRevenue) * 100));
                 const isHovered = hoveredBar === idx;
@@ -264,7 +256,10 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
               })}
             </div>
 
-            <div className="flex justify-between px-2 pt-2 text-[10px] font-mono-tabular" style={{ color: 'var(--ink-muted)' }}>
+            <div
+              className="flex justify-between px-2 pt-2 text-[10px] font-mono-tabular"
+              style={{ color: 'var(--ink-muted)' }}
+            >
               {analytics?.timeSeries.map((bucket) => (
                 <span key={bucket.label}>{bucket.label}</span>
               ))}
@@ -280,11 +275,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
         </div>
       )}
 
-      {/* Orders & Reviews Drill-Down Table */}
-      <div
-        className="mt-12 pt-8 border-t"
-        style={{ borderColor: 'var(--border-hairline)' }}
-      >
+      <div className="mt-12 pt-8 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
         <div className="flex items-center gap-3 mb-6">
           <button
             type="button"
@@ -293,8 +284,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
             style={{
               backgroundColor:
                 activeDrilldown === 'orders' ? 'var(--accent-bg)' : 'var(--bg-surface)',
-              color:
-                activeDrilldown === 'orders' ? 'var(--accent-ink)' : 'var(--ink-primary)',
+              color: activeDrilldown === 'orders' ? 'var(--accent-ink)' : 'var(--ink-primary)',
             }}
           >
             Draft Orders ({analytics?.recentOrders.length ?? 0})
@@ -306,8 +296,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
             style={{
               backgroundColor:
                 activeDrilldown === 'reviews' ? 'var(--accent-bg)' : 'var(--bg-surface)',
-              color:
-                activeDrilldown === 'reviews' ? 'var(--accent-ink)' : 'var(--ink-primary)',
+              color: activeDrilldown === 'reviews' ? 'var(--accent-ink)' : 'var(--ink-primary)',
             }}
           >
             Reader Reviews ({analytics?.recentReviews.length ?? 0})
@@ -348,12 +337,7 @@ export function MisDashboardView({ adminToken, onNavigate }: MisDashboardViewPro
                     <td className="py-3 pl-4">
                       <select
                         value={order.status}
-                        onChange={(e) =>
-                          void handleOrderStatusChange(
-                            order.id,
-                            e.target.value as DraftOrder['status']
-                          )
-                        }
+                        onChange={(e) => void handleOrderStatusChange(order.id, e.target.value)}
                         className="px-2.5 py-1 text-xs border bg-transparent outline-none"
                         style={{ borderColor: 'var(--border-hairline)' }}
                       >

@@ -1,34 +1,20 @@
 import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { Book, BookFormat, BookReview, EditionOption } from '../types.ts';
-import { BookCoverArt } from './BookCoverArt.tsx';
+import { BookCoverArt } from './BookCoverArt.jsx';
 
-interface BookPreviewViewProps {
-  book: Book;
-  onBack: () => void;
-  onAddToCart: (book: Book, format: BookFormat, edition: EditionOption, quantity: number) => void;
-  onDirectDraftOrder: (book: Book, format: BookFormat, edition: EditionOption, quantity: number) => void;
-}
-
-export function BookPreviewView({
-  book,
-  onBack,
-  onAddToCart,
-  onDirectDraftOrder,
-}: BookPreviewViewProps) {
-  // Slide 0 = Overview & Cover, Slide 1 = Sample Chapter Excerpt Reader, Slide 2 = Table of Contents & Reviews
+export function BookPreviewView({ book, onBack, onAddToCart, onDirectDraftOrder }) {
   const [slideIndex, setSlideIndex] = useState(1);
   const [chapterIndex, setChapterIndex] = useState(0);
-  const [selectedEdition, setSelectedEdition] = useState<EditionOption>(book.editions[0]);
-  const [selectedFormat, setSelectedFormat] = useState<BookFormat>(book.formats[0] ?? 'EPUB');
+  const [selectedEdition, setSelectedEdition] = useState(book.editions[0]);
+  const [selectedFormat, setSelectedFormat] = useState(book.formats[0] ?? 'EPUB');
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
-  const [reviews, setReviews] = useState<BookReview[]>([]);
+  const [reviews, setReviews] = useState([]);
   const [reviewerName, setReviewerName] = useState('');
   const [reviewMessage, setReviewMessage] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
-  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+  const [reviewNotice, setReviewNotice] = useState(null);
 
   useEffect(() => {
     setSelectedEdition(book.editions[0]);
@@ -40,7 +26,7 @@ export function BookPreviewView({
     let cancelled = false;
     fetch(`/api/reviews?bookId=${encodeURIComponent(book.id)}`)
       .then((res) => res.json())
-      .then((data: { reviews?: BookReview[] }) => {
+      .then((data) => {
         if (!cancelled && Array.isArray(data.reviews)) {
           setReviews(data.reviews);
         }
@@ -55,7 +41,7 @@ export function BookPreviewView({
 
   const activeChapter = book.sampleChapters[chapterIndex] ?? book.sampleChapters[0];
 
-  const handleCycleSlide = (dir: -1 | 1) => {
+  const handleCycleSlide = (dir) => {
     setSlideIndex((prev) => (prev + dir + 3) % 3);
   };
 
@@ -65,7 +51,7 @@ export function BookPreviewView({
     window.setTimeout(() => setAddedFeedback(false), 1800);
   };
 
-  const handleSubmitReview = async (e: React.FormEvent) => {
+  const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (!reviewerName.trim() || !reviewMessage.trim()) return;
     setReviewSubmitting(true);
@@ -81,11 +67,11 @@ export function BookPreviewView({
           rating: 5,
         }),
       });
-      const data = (await res.json()) as { review?: BookReview; error?: string };
+      const data = await res.json();
       if (!res.ok || !data.review) {
         setReviewNotice(data.error ?? 'Could not save review.');
       } else {
-        setReviews((prev) => [data.review!, ...prev]);
+        setReviews((prev) => [data.review, ...prev]);
         setReviewerName('');
         setReviewMessage('');
         setReviewNotice('Review added to Granthalaya archive.');
@@ -119,7 +105,6 @@ export function BookPreviewView({
         </span>
       </div>
 
-      {/* Header matching PRODUCT_PREVIEW_53a9dcdd.jpg */}
       <h1
         className="font-display text-2xl sm:text-4xl font-medium tracking-[0.12em] uppercase text-center"
         style={{ color: 'var(--ink-primary)' }}
@@ -127,25 +112,16 @@ export function BookPreviewView({
         FORMAT / EDITION SELECTION
       </h1>
 
-      {/* Centered #ECECEC architectural container */}
-      <div
-        className="mt-7 w-full p-5 sm:p-7"
-        style={{ backgroundColor: 'var(--bg-surface)' }}
-      >
-        {/* Dark Charcoal Preview Carousel Box */}
+      <div className="mt-7 w-full p-5 sm:p-7" style={{ backgroundColor: 'var(--bg-surface)' }}>
         <div
           className="relative w-full min-h-[380px] sm:min-h-[420px] flex flex-col justify-between p-6 sm:p-10 text-white"
           style={{ backgroundColor: 'var(--bg-preview)' }}
         >
-          {/* Top Preview Indicator */}
           <div className="flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-neutral-300">
             <span>PREVIEW · {slideLabels[slideIndex]}</span>
-            <span className="font-mono-tabular text-neutral-400">
-              {selectedEdition.label}
-            </span>
+            <span className="font-mono-tabular text-neutral-400">{selectedEdition.label}</span>
           </div>
 
-          {/* Left / Right Carousel Arrows */}
           <button
             type="button"
             onClick={() => handleCycleSlide(-1)}
@@ -164,7 +140,6 @@ export function BookPreviewView({
             <ChevronRight className="h-6 w-6" />
           </button>
 
-          {/* Slide Body */}
           <div className="my-auto px-6 sm:px-10 py-4">
             {slideIndex === 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-6 items-center">
@@ -175,15 +150,11 @@ export function BookPreviewView({
                   <p className="text-xs uppercase tracking-[0.16em] text-neutral-400">
                     {book.category} · {book.language}
                   </p>
-                  <h2 className="text-2xl font-semibold text-white">
-                    {book.title}
-                  </h2>
+                  <h2 className="text-2xl font-semibold text-white">{book.title}</h2>
                   <p className="text-sm text-neutral-300">
                     {book.titleDevanagari} — {book.author} ({book.authorDevanagari})
                   </p>
-                  <p className="text-sm leading-relaxed text-neutral-300">
-                    {book.synopsis}
-                  </p>
+                  <p className="text-sm leading-relaxed text-neutral-300">{book.synopsis}</p>
                 </div>
               </div>
             )}
@@ -229,7 +200,9 @@ export function BookPreviewView({
                               backgroundColor:
                                 idx === chapterIndex ? selectedEdition.inkHex : 'transparent',
                               color:
-                                idx === chapterIndex ? selectedEdition.paperHex : selectedEdition.inkHex,
+                                idx === chapterIndex
+                                  ? selectedEdition.paperHex
+                                  : selectedEdition.inkHex,
                             }}
                           >
                             Ch. {idx + 1}
@@ -307,7 +280,6 @@ export function BookPreviewView({
             )}
           </div>
 
-          {/* 3 Pagination Dots matching PRODUCT_PREVIEW_53a9dcdd.jpg */}
           <div className="flex items-center justify-center gap-2.5 pt-2">
             {[0, 1, 2].map((idx) => (
               <button
@@ -323,7 +295,6 @@ export function BookPreviewView({
           </div>
         </div>
 
-        {/* EDITION SWATCHES (replacing COLORS) & FORMATS (replacing SIZES) */}
         <div className="pt-6 pb-2 flex flex-col items-center text-center">
           <span
             className="text-[11px] font-medium tracking-[0.18em] uppercase"
@@ -382,7 +353,6 @@ export function BookPreviewView({
             })}
           </div>
 
-          {/* Contiguous Purchase Module */}
           <div
             className="mt-7 w-full pt-5 border-t flex flex-col sm:flex-row items-center justify-between gap-4"
             style={{ borderColor: 'var(--border-hairline)' }}
@@ -399,7 +369,10 @@ export function BookPreviewView({
             <div className="flex flex-wrap items-center gap-3">
               <div
                 className="flex items-center border"
-                style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-canvas)' }}
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'var(--bg-canvas)',
+                }}
               >
                 <button
                   type="button"

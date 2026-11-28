@@ -1,6 +1,4 @@
-import type { Book, BookReview, DraftOrder, EditionOption, StoreSettings } from '../types.ts';
-
-export const DEFAULT_EDITIONS: EditionOption[] = [
+export const DEFAULT_EDITIONS = [
   {
     id: 'original-lokta',
     label: 'Original Lokta',
@@ -38,7 +36,7 @@ export const DEFAULT_EDITIONS: EditionOption[] = [
   },
 ];
 
-export const INITIAL_SETTINGS: StoreSettings = {
+export const INITIAL_SETTINGS = {
   themePreset: 'monaco-chalk',
   fontPairing: 'archivo-jakarta',
   animationEnabled: true,
@@ -46,7 +44,8 @@ export const INITIAL_SETTINGS: StoreSettings = {
   ambientAudioEnabled: true,
   ambientVolume: 0.25,
   paymentDraftMode: true,
-  paymentDraftNotice: 'Draft Preview — Payment gateways (eSewa & Khalti) are paused while finalizing catalog.',
+  paymentDraftNotice:
+    'Draft Preview — Payment gateways (eSewa & Khalti) are paused while finalizing catalog.',
   esewaEnabled: false,
   khaltiEnabled: false,
   promoCodes: [
@@ -55,7 +54,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
   ],
 };
 
-export const SEED_BOOKS: Book[] = [
+export const SEED_BOOKS = [
   // NEPALI LITERATURE (4 books)
   {
     id: 'book-palpasa-cafe',
@@ -659,7 +658,7 @@ export const SEED_BOOKS: Book[] = [
   },
 ];
 
-export const SEED_ORDERS: DraftOrder[] = [
+export const SEED_ORDERS = [
   {
     id: 'GRN-1001',
     items: [
@@ -762,7 +761,7 @@ export const SEED_ORDERS: DraftOrder[] = [
   },
 ];
 
-export const SEED_REVIEWS: BookReview[] = [
+export const SEED_REVIEWS = [
   {
     id: 'rev-1',
     bookId: 'book-palpasa-cafe',

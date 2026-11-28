@@ -1,16 +1,8 @@
 import { ArrowLeft, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Book, CategoryId, ViewRoute } from '../types.ts';
-import { BookCoverArt } from './BookCoverArt.tsx';
+import { BookCoverArt } from './BookCoverArt.jsx';
 
-interface CategoryCatalogViewProps {
-  category: CategoryId;
-  books: Book[];
-  onSelectBook: (book: Book) => void;
-  onNavigate: (view: ViewRoute) => void;
-}
-
-const CATEGORY_TITLES: Record<CategoryId, { display: string; nepali: string; description: string }> = {
+const CATEGORY_TITLES = {
   literature: {
     display: 'LITERATURE',
     nepali: 'नेपाली साहित्य',
@@ -33,14 +25,9 @@ const CATEGORY_TITLES: Record<CategoryId, { display: string; nepali: string; des
   },
 };
 
-export function CategoryCatalogView({
-  category,
-  books,
-  onSelectBook,
-  onNavigate,
-}: CategoryCatalogViewProps) {
+export function CategoryCatalogView({ category, books, onSelectBook, onNavigate }) {
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
+  const [sortBy, setSortBy] = useState('featured');
 
   const meta = CATEGORY_TITLES[category];
 
@@ -67,12 +54,11 @@ export function CategoryCatalogView({
   }, [books, category, search, sortBy]);
 
   return (
-    <section
-      aria-label={`${meta.display} catalog`}
-      className="mx-auto max-w-[1160px] px-6 py-12"
-    >
-      {/* Top breadcrumb + return */}
-      <div className="flex items-center justify-between mb-6 text-xs" style={{ color: 'var(--ink-muted)' }}>
+    <section aria-label={`${meta.display} catalog`} className="mx-auto max-w-[1160px] px-6 py-12">
+      <div
+        className="flex items-center justify-between mb-6 text-xs"
+        style={{ color: 'var(--ink-muted)' }}
+      >
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -87,7 +73,6 @@ export function CategoryCatalogView({
         </span>
       </div>
 
-      {/* Wide stretched architectural header inspired by UPPER / LOWER / SHOES / ACS screenshots */}
       <div className="text-center mb-10">
         <h1
           className="architectural-header text-3xl sm:text-5xl md:text-6xl leading-tight"
@@ -100,7 +85,6 @@ export function CategoryCatalogView({
         </p>
       </div>
 
-      {/* Filter & Sort toolbar */}
       <div
         className="mb-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pb-4 border-b"
         style={{ borderColor: 'var(--border-hairline)' }}
@@ -121,13 +105,11 @@ export function CategoryCatalogView({
           <span className="uppercase tracking-wider mr-1" style={{ color: 'var(--ink-muted)' }}>
             Sort:
           </span>
-          {(
-            [
-              { id: 'featured', label: 'Curated' },
-              { id: 'price-asc', label: 'Price Low' },
-              { id: 'price-desc', label: 'Price High' },
-            ] as const
-          ).map((opt) => (
+          {[
+            { id: 'featured', label: 'Curated' },
+            { id: 'price-asc', label: 'Price Low' },
+            { id: 'price-desc', label: 'Price High' },
+          ].map((opt) => (
             <button
               key={opt.id}
               type="button"
@@ -144,12 +126,8 @@ export function CategoryCatalogView({
         </div>
       </div>
 
-      {/* Tall vertical #ECECEC product cards matching reference screenshots */}
       {categoryBooks.length === 0 ? (
-        <div
-          className="p-14 text-center"
-          style={{ backgroundColor: 'var(--bg-surface)' }}
-        >
+        <div className="p-14 text-center" style={{ backgroundColor: 'var(--bg-surface)' }}>
           <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
             No e-books found in this selection.
           </p>

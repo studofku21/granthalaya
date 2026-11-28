@@ -1,18 +1,6 @@
 import { ShoppingBag, Volume2, VolumeX } from 'lucide-react';
-import type { CategoryId, ViewRoute } from '../types.ts';
 
-interface TopBarProps {
-  currentView: ViewRoute;
-  onNavigate: (view: ViewRoute) => void;
-  cartCount: number;
-  onOpenCart: () => void;
-  ambientAudioEnabled: boolean;
-  audioPlaying: boolean;
-  onToggleAudio: () => void;
-  isAdminAuthed: boolean;
-}
-
-const NAV_ITEMS: { id: ViewRoute; label: string }[] = [
+const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'literature', label: 'Literature' },
   { id: 'history', label: 'History' },
@@ -29,7 +17,7 @@ export function TopBar({
   audioPlaying,
   onToggleAudio,
   isAdminAuthed,
-}: TopBarProps) {
+}) {
   const isAdminScreen = currentView === 'admin' || currentView === 'dashboard';
 
   return (
@@ -136,7 +124,7 @@ export function TopBar({
             <button
               key={item.id}
               type="button"
-              onClick={() => onNavigate(item.id as CategoryId | 'home')}
+              onClick={() => onNavigate(item.id)}
               className="whitespace-nowrap shrink-0 py-1 cursor-pointer"
               style={{
                 color: active ? 'var(--ink-primary)' : 'var(--ink-muted)',

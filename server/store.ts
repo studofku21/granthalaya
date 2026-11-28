@@ -7,7 +7,7 @@ import {
   SEED_BOOKS,
   SEED_ORDERS,
   SEED_REVIEWS,
-} from '../src/data/seedData.ts';
+} from '../src/data/seedData.js';
 import type {
   AnalyticsSnapshot,
   Book,
@@ -17,6 +17,11 @@ import type {
   DraftOrder,
   StoreSettings,
 } from '../src/types.ts';
+
+const TYPED_SEED_BOOKS = SEED_BOOKS as Book[];
+const TYPED_SEED_ORDERS = SEED_ORDERS as DraftOrder[];
+const TYPED_SEED_REVIEWS = SEED_REVIEWS as BookReview[];
+const TYPED_INITIAL_SETTINGS = INITIAL_SETTINGS as StoreSettings;
 
 interface PersistedStore {
   books: Book[];
@@ -37,10 +42,10 @@ if (!STORE_PATH.startsWith(DATA_DIR + path.sep)) {
 
 function createInitialStore(): PersistedStore {
   return {
-    books: SEED_BOOKS,
-    orders: SEED_ORDERS,
-    reviews: SEED_REVIEWS,
-    settings: INITIAL_SETTINGS,
+    books: TYPED_SEED_BOOKS,
+    orders: TYPED_SEED_ORDERS,
+    reviews: TYPED_SEED_REVIEWS,
+    settings: TYPED_INITIAL_SETTINGS,
     adminCredentialHash: null,
     nextOrderSeq: 1005,
   };
@@ -65,10 +70,13 @@ export function loadStore(): PersistedStore {
     const raw = fs.readFileSync(STORE_PATH, 'utf8');
     const parsed = JSON.parse(raw) as Partial<PersistedStore>;
     const hydrated: PersistedStore = {
-      books: Array.isArray(parsed.books) && parsed.books.length > 0 ? parsed.books : SEED_BOOKS,
-      orders: Array.isArray(parsed.orders) ? parsed.orders : SEED_ORDERS,
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : SEED_REVIEWS,
-      settings: { ...INITIAL_SETTINGS, ...(parsed.settings ?? {}) },
+      books:
+        Array.isArray(parsed.books) && parsed.books.length > 0
+          ? parsed.books
+          : TYPED_SEED_BOOKS,
+      orders: Array.isArray(parsed.orders) ? parsed.orders : TYPED_SEED_ORDERS,
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : TYPED_SEED_REVIEWS,
+      settings: { ...TYPED_INITIAL_SETTINGS, ...(parsed.settings ?? {}) },
       adminCredentialHash:
         typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null,
       nextOrderSeq: typeof parsed.nextOrderSeq === 'number' ? parsed.nextOrderSeq : 1005,

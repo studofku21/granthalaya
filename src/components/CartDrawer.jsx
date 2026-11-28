@@ -1,15 +1,5 @@
 import { Minus, Plus, Trash2, X } from 'lucide-react';
-import type { CartItem } from '../types.ts';
-import { BookCoverArt } from './BookCoverArt.tsx';
-
-interface CartDrawerProps {
-  isOpen: boolean;
-  items: CartItem[];
-  onClose: () => void;
-  onUpdateQty: (index: number, delta: number) => void;
-  onRemoveItem: (index: number) => void;
-  onProceedToOrder: () => void;
-}
+import { BookCoverArt } from './BookCoverArt.jsx';
 
 export function CartDrawer({
   isOpen,
@@ -18,7 +8,7 @@ export function CartDrawer({
   onUpdateQty,
   onRemoveItem,
   onProceedToOrder,
-}: CartDrawerProps) {
+}) {
   if (!isOpen) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.unitPriceNpr * item.quantity, 0);
@@ -60,10 +50,7 @@ export function CartDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
           {items.length === 0 ? (
-            <div
-              className="p-10 text-center"
-              style={{ backgroundColor: 'var(--bg-surface)' }}
-            >
+            <div className="p-10 text-center" style={{ backgroundColor: 'var(--bg-surface)' }}>
               <p className="text-sm" style={{ color: 'var(--ink-secondary)' }}>
                 Your reading bag is empty.
               </p>
@@ -154,10 +141,7 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && (
-          <div
-            className="p-6 border-t space-y-4"
-            style={{ borderColor: 'var(--border-hairline)' }}
-          >
+          <div className="p-6 border-t space-y-4" style={{ borderColor: 'var(--border-hairline)' }}>
             <div className="flex items-center justify-between text-sm">
               <span className="uppercase tracking-[0.14em]" style={{ color: 'var(--ink-muted)' }}>
                 Subtotal
