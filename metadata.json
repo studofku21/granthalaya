@@ -1,0 +1,6 @@
+{
+  "name": "granthalaya",
+  "description": "Minimalist Nepali e-book store, interactive chapter reader, draft order storefront, and admin portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
